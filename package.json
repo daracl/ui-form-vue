@@ -1,0 +1,61 @@
+{
+  "name": "@daracl/form-vue",
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "description": "Vue 3 integration for @daracl/form",
+  "author": {
+    "name": "daracl",
+    "email": "darainfosys@gmail.com",
+    "url": "https://ui.daracl.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/daracl/ui-form-vue.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "@daracl/form-vue",
+    "daracl",
+    "form",
+    "vue",
+    "vue3",
+    "validation"
+  ],
+  "main": "./dist/form-vue.cjs",
+  "module": "./dist/form-vue.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/form-vue.js",
+      "require": "./dist/form-vue.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "vue": "^3.4.0"
+  },
+  "dependencies": {
+    "@daracl/form": "file:../ui-form"
+  },
+  "devDependencies": {
+    "@types/node": "^20.1.0",
+    "@vitejs/plugin-vue": "^5.1.0",
+    "@vue/test-utils": "^2.4.6",
+    "jsdom": "^25.0.0",
+    "typescript": "^5.4.0",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.0",
+    "vue": "^3.4.0",
+    "vue-tsc": "^2.1.0"
+  },
+  "scripts": {
+    "dev": "vite --config example/vite.config.ts --force",
+    "build": "vite build && vue-tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "test": "vitest run",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit"
+  }
+}
