@@ -1,7 +1,8 @@
 import { DaraForm } from '@daracl/form';
-import type { FormOptions, Message } from '@daracl/form';
+import type { FormField, FormOptions, Message } from '@daracl/form';
 import { onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import type { Ref, ShallowRef } from 'vue';
+import type { FormMode } from './types';
 
 export interface UseDaraFormReturn<T extends Record<string, any> = Record<string, any>> {
   /** <form>/<div> 컨테이너에 바인딩할 template ref */
@@ -10,17 +11,38 @@ export interface UseDaraFormReturn<T extends Record<string, any> = Record<string
   form: ShallowRef<DaraForm | null>;
   /** form.getValue(false)를 기반으로 하는 reactive 값 미러(읽기 전용으로 사용 권장) */
   values: T;
-  getValue: (isValid?: boolean) => any;
-  getFormDataValue: (isValid?: boolean) => any;
+  /** isValid=true 이면 core가 검증 후 값을 resolve 하는 Promise를 반환한다 */
+  getValue: {
+    (isValid: true): Promise<T>;
+    (isValid?: false): T;
+  };
+  /** isValid=true 이면 core가 검증 후 FormData를 resolve 하는 Promise를 반환한다 */
+  getFormDataValue: {
+    (isValid: true): Promise<FormData>;
+    (isValid?: false): FormData;
+  };
   setValue: (values: Record<string, any>, dataClear?: boolean) => void;
   getFieldValue: (name: string) => any;
   setFieldValue: (name: string, value: any) => void;
+  /** dropdown/radio/checkbox 등의 listItem.list 교체 */
+  setFieldItems: (name: string, items: any) => void;
+  getField: (name: string) => FormField | undefined;
+  getFieldElement: (name: string) => any;
+  getFields: () => any[];
+  /** fields 전체 교체 (core setFields) */
+  setFields: (fields: any[]) => void;
   isValidForm: () => boolean;
   validForm: () => any[];
+  isValidField: (name: string) => boolean;
   resetForm: () => void;
   resetField: (name: string) => void;
-  addField: (field: any) => void;
+  addField: (field: FormField | Record<string, any>) => void;
   removeField: (name: string) => void;
+  setFieldDisabled: (name: string, flag: boolean) => void;
+  setFieldDescription: (name: string, desc: string) => void;
+  /** form mode 변경 (new | modify | view) */
+  changeMode: (mode: FormMode) => void;
+  getOptions: () => FormOptions | undefined;
 }
 
 /**
@@ -42,6 +64,29 @@ function collectNestedVueApps(instance: DaraForm, apps: { unmount: () => void }[
     }
     if (fieldInfo?.$tabForm) {
       collectNestedVueApps(fieldInfo.$tabForm, apps);
+    }
+  });
+
+  return apps;
+}
+
+/**
+ * removeField 대상 필드와 그 하위(group 하위 필드, tab 패널 내부 폼)에 마운트된 Vue 앱을 모은다.
+ * core removeField()는 같은 fieldInfoMap에 등록된 하위 필드를 함께 제거하므로 같은 기준으로 순회한다.
+ */
+function collectFieldVueApps(instance: DaraForm, fieldInfo: any, apps: { unmount: () => void }[] = []) {
+  const vueApp = fieldInfo?.$instance?.__vueApp;
+  if (vueApp) {
+    apps.push(vueApp);
+  }
+  if (fieldInfo?.$tabForm) {
+    collectNestedVueApps(fieldInfo.$tabForm, apps);
+  }
+
+  const fieldInfoMap = instance.getFieldInfoMap();
+  (fieldInfo?.children ?? []).forEach((childField: any) => {
+    if (childField && fieldInfoMap.get(childField.$key) === childField) {
+      collectFieldVueApps(instance, childField, apps);
     }
   });
 
@@ -98,16 +143,40 @@ export function useDaraForm<T extends Record<string, any> = Record<string, any>>
     formRef,
     form,
     values,
-    getValue: (isValid) => form.value?.getValue(isValid as boolean),
-    getFormDataValue: (isValid) => form.value?.getFormDataValue(isValid as boolean),
+    getValue: ((isValid?: boolean) => form.value?.getValue(isValid as boolean)) as UseDaraFormReturn<T>['getValue'],
+    getFormDataValue: ((isValid?: boolean) => form.value?.getFormDataValue(isValid as boolean)) as UseDaraFormReturn<T>['getFormDataValue'],
     setValue: (v, dataClear) => form.value?.setValue(v, dataClear),
     getFieldValue: (name) => form.value?.getFieldValue(name),
     setFieldValue: (name, value) => form.value?.setFieldValue(name, value),
+    setFieldItems: (name, items) => {
+      form.value?.setFieldItems(name, items);
+      // setFieldItems는 core에서 conditionCheck()를 거치지 않으므로 선택값 변화를 직접 반영한다.
+      refreshValues();
+    },
+    getField: (name) => form.value?.getField(name),
+    getFieldElement: (name) => form.value?.getFieldElement(name),
+    getFields: () => form.value?.getFields() ?? [],
+    setFields: (fields) => form.value?.setFields(fields),
     isValidForm: () => form.value?.isValidForm() ?? true,
     validForm: () => form.value?.validForm() ?? [],
+    isValidField: (name) => form.value?.isValidField(name) ?? true,
     resetForm: () => form.value?.resetForm(),
     resetField: (name) => form.value?.resetField(name),
-    addField: (field) => form.value?.addField(field),
-    removeField: (name) => form.value?.removeField(name),
+    addField: (field) => form.value?.addField(field as FormField),
+    removeField: (name) => {
+      const instance = form.value;
+      if (!instance) return;
+
+      const fieldInfo = instance.getField(name);
+      const apps = fieldInfo ? collectFieldVueApps(instance, fieldInfo) : [];
+
+      instance.removeField(name);
+      // core에는 custom renderer unmount 훅이 없으므로 제거된 필드의 하위 Vue 앱을 직접 정리한다.
+      apps.forEach((app) => app.unmount());
+    },
+    setFieldDisabled: (name, flag) => form.value?.setFieldDisabled(name, flag),
+    setFieldDescription: (name, desc) => form.value?.setFieldDescription(name, desc),
+    changeMode: (mode) => form.value?.changeMode(mode),
+    getOptions: () => form.value?.getOptions(),
   };
 }

@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { defineComponent, h, nextTick, ref } from 'vue';
+import { defineComponent, h, nextTick, onUnmounted, ref } from 'vue';
 import { describe, expect, it } from 'vitest';
 
 import { DaraForm, defineVueRenderer } from '../src';
@@ -57,6 +57,44 @@ describe('defineVueRenderer', () => {
     expect((wrapper.vm as any).getFieldValue('custom1')).toBe('typed');
 
     wrapper.unmount();
+  });
+
+  it('group을 removeField 하면 하위 custom 필드의 Vue 앱이 unmount 된다', () => {
+    let unmountedCount = 0;
+    const TrackedField = defineComponent({
+      name: 'TrackedField',
+      props: { field: { type: Object, required: true } },
+      setup() {
+        onUnmounted(() => {
+          unmountedCount += 1;
+        });
+        return () => h('span', { class: 'tracked-field' });
+      },
+    });
+
+    const options: FormOptions = {
+      fields: [
+        {
+          label: 'Group',
+          children: [
+            { name: 'c1', label: 'C1', renderType: 'custom', renderer: defineVueRenderer(TrackedField) },
+            { name: 'c2', label: 'C2', renderType: 'text' },
+          ],
+        },
+      ],
+    } as FormOptions;
+
+    const wrapper = mount(DaraForm, { props: { options }, attachTo: document.body });
+
+    expect(wrapper.find('.tracked-field').exists()).toBe(true);
+
+    (wrapper.vm as any).removeField('Group');
+
+    expect(unmountedCount).toBe(1);
+    expect(wrapper.find('.tracked-field').exists()).toBe(false);
+
+    wrapper.unmount();
+    expect(unmountedCount).toBe(1);
   });
 
   // NOTE: core의 CustomRender/TabRender/GridRender.valid()는 `this.customFunction.valid`가

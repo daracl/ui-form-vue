@@ -8,7 +8,7 @@
  * 그래서 컨테이너 엘리먼트 자체에는 슬롯을 넣지 않고(같은 부모를 Vue와 core가
  * 동시에 소유하면 안전하지 않다), 슬롯은 컨테이너의 형제로만 노출한다.
  */
-import { provide } from 'vue';
+import { provide, watch } from 'vue';
 import type { DaraFormProps } from '../types';
 import { useDaraForm } from '../useDaraForm';
 import { DARA_FORM_INJECTION_KEY } from '../injectionKey';
@@ -26,13 +26,32 @@ const {
   setValue,
   getFieldValue,
   setFieldValue,
+  setFieldItems,
+  getField,
+  getFieldElement,
+  getFields,
+  setFields,
   isValidForm,
   validForm,
+  isValidField,
   resetForm,
   resetField,
   addField,
   removeField,
+  setFieldDisabled,
+  setFieldDescription,
+  changeMode,
+  getOptions,
 } = useDaraForm(props.options, props.message);
+
+// options 자체는 mount 시 한 번만 core에 전달되지만, mode는 core가 changeMode()로
+// 런타임 변경을 지원하므로 prop 변경을 그대로 반영한다.
+watch(
+  () => props.options.mode,
+  (mode) => {
+    if (mode) changeMode(mode);
+  },
+);
 
 provide(DARA_FORM_INJECTION_KEY, form);
 
@@ -44,12 +63,22 @@ defineExpose({
   setValue,
   getFieldValue,
   setFieldValue,
+  setFieldItems,
+  getField,
+  getFieldElement,
+  getFields,
+  setFields,
   isValidForm,
   validForm,
+  isValidField,
   resetForm,
   resetField,
   addField,
   removeField,
+  setFieldDisabled,
+  setFieldDescription,
+  changeMode,
+  getOptions,
 });
 </script>
 

@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { DaraForm, defineVueRenderer } from '@daracl/form-vue';
-import type { FormOptions } from '@daracl/form-vue';
+import type { FormMode, FormOptions } from '@daracl/form-vue';
 import RatingField from './RatingField.vue';
 import UidSummary from './UidSummary.vue';
 
 const formRef = ref<InstanceType<typeof DaraForm> | null>(null);
 const submitResult = ref('');
+const mode = ref<FormMode>('new');
 
-const options: FormOptions = {
+const baseOptions: FormOptions = {
   style: { position: 'left-right', labelWidth: 3 },
   fields: [
     { name: 'uid', label: 'ID', renderType: 'text', required: true, placeholder: '아이디를 입력하세요' },
@@ -25,9 +26,17 @@ const options: FormOptions = {
       },
     },
     { name: 'extra', label: '기타 사유', renderType: 'text', conditional: { field: 'type', eq: 'etc' } },
+    { name: 'memo', label: '메모', renderType: 'textarea', rendererOptions: { rows: 4 } },
     { name: 'rating', label: '만족도', renderType: 'custom', required: true, renderer: defineVueRenderer(RatingField) },
   ],
 } as FormOptions;
+
+// mode는 core changeMode()로 런타임 변경이 반영된다 (fields 등 나머지 옵션은 mount 시 1회만 사용)
+const options = computed(() => ({ ...baseOptions, mode: mode.value }) as FormOptions);
+
+function toggleMode() {
+  mode.value = mode.value === 'view' ? 'new' : 'view';
+}
 
 function onSubmit() {
   if (!formRef.value?.isValidForm()) {
@@ -46,6 +55,7 @@ function onSubmit() {
       <UidSummary />
       <pre>{{ values }}</pre>
       <button type="button" @click="onSubmit">Submit</button>
+      <button type="button" @click="toggleMode">mode: {{ mode }}</button>
       <p v-if="submitResult">{{ submitResult }}</p>
     </template>
   </DaraForm>

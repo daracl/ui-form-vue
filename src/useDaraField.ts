@@ -44,8 +44,15 @@ export function useDaraField<V = any>(formLike: DaraFormLike, name: string): Use
 
     visible.value = fieldInfo.$instance?.isEnableView?.() ?? true;
 
-    const result = form.getFieldInfoMap().getFieldValidation(fieldInfo, false);
-    error.value = result === true ? null : ((result as any)?.message ?? null);
+    // core CustomRender/TabRender/GridRender.valid()는 커스텀 valid 훅이 있으면 undefined를 반환해
+    // getFieldValidation()이 TypeError를 던진다. 이 함수는 core의 notify 루프(conditionCheck) 안에서
+    // 실행되므로, 예외가 전파되면 사용자 입력 처리까지 깨진다 — 여기서 막고 error는 비워둔다.
+    try {
+      const result = form.getFieldInfoMap().getFieldValidation(fieldInfo, false);
+      error.value = result === true ? null : ((result as any)?.message ?? null);
+    } catch {
+      error.value = null;
+    }
   }
 
   watchEffect((onCleanup) => {

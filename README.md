@@ -64,8 +64,44 @@ const { formRef, form, values, getValue, setValue, isValidForm, resetForm } = us
 - `values`: `form.getValue(false)`를 기반으로 하는 reactive 미러. **읽기 전용으로만 사용**하세요 — 값을 바꾸려면
   `setValue`/`setFieldValue` 또는 field의 `v-model`을 사용해야 합니다(`values` 자체를 직접 mutate해도 core에는
   반영되지 않습니다).
-- 그 외 `getValue`/`getFormDataValue`/`setValue`/`getFieldValue`/`setFieldValue`/`isValidForm`/`validForm`/
-  `resetForm`/`resetField`/`addField`/`removeField`는 core `DaraForm`의 동명 메서드를 그대로 위임합니다.
+- 그 외 아래 메서드는 core `DaraForm`의 동명 메서드를 그대로 위임합니다. `<DaraForm ref>`로도 동일하게 노출됩니다.
+
+| 분류 | 메서드 |
+| --- | --- |
+| 값 | `getValue`, `getFormDataValue`, `setValue`, `getFieldValue`, `setFieldValue`, `setFieldItems` |
+| 필드 | `getField`, `getFieldElement`, `getFields`, `setFields`, `addField`, `removeField`, `setFieldDisabled`, `setFieldDescription` |
+| 검증 | `isValidForm`, `validForm`, `isValidField` |
+| 초기화/상태 | `resetForm`, `resetField`, `changeMode`, `getOptions` |
+
+- `getValue(true)` / `getFormDataValue(true)`는 core와 동일하게 **검증 후 resolve 되는 `Promise`**를 반환합니다
+  (검증 실패 시 reject). 인자가 없거나 `false`이면 값을 즉시 반환합니다.
+- `removeField`는 group 하위 필드, tab 패널(내부 필드 포함)을 함께 제거하며, 그 안에 `defineVueRenderer`로 마운트된
+  Vue 앱도 unmount 합니다. group 하위 필드나 tab 패널 하나만 이름(이름이 없으면 label)으로 제거할 수도 있습니다.
+- `setFieldItems`는 core에서 `subscribe` 알림이 발생하지 않으므로 wrapper가 호출 직후 `values`를 갱신합니다.
+
+> `@daracl/form`의 스타일(`style/daracl.form.scss`)을 수정했다면 `dist/daracl.form.css`에 반영되도록 core를 다시 빌드해야 합니다.
+
+### mode
+
+`options.mode`(`new` | `modify` | `view`)는 `<DaraForm>`이 감시하여 변경 시 core `changeMode()`를 호출합니다.
+`fields` 등 나머지 옵션은 mount 시 한 번만 core에 전달됩니다 — 필드 구성을 바꾸려면 `addField`/`removeField`/`setFields`를
+사용하세요.
+
+```vue
+<DaraForm :options="{ ...options, mode: isView ? 'view' : 'modify' }" />
+```
+
+### rendererOptions
+
+`@daracl/form`에서 `customOptions`/`gridOptions`가 `rendererOptions`로 통합되었습니다. renderer별 추가 옵션은 모두
+`rendererOptions`에 넣으세요.
+
+```ts
+{ name: 'memo', renderType: 'textarea', rendererOptions: { rows: 5 } }
+{ name: 'type', renderType: 'dropdown', rendererOptions: { disableDefaultOption: true }, listItem: { list } }
+{ name: 'items', renderType: 'grid', rendererOptions: { height: '200px', disableAddButton: true }, children: [...] } // GridOptions
+{ name: 'birth', renderType: 'date', rendererOptions: { /* @daracl/datetimepicker 옵션 */ } }
+```
 
 ## Field 단위 사용 (v-model)
 
@@ -168,6 +204,7 @@ const options = {
 > 검증 결과를 화면에는 반영하면서도 실제로는 버리는(`return;`) 기존 버그가 있어, 해당 필드에 대해
 > `isValidForm()`/`validForm()`을 호출하면 예외가 발생할 수 있습니다. 이는 Vue 연동과 무관한 core의
 > 기존 동작이며, core가 수정되기 전까지는 `valid` 훅이 있는 custom 필드에서 `isValidForm()`을 피하세요.
+> (`useDaraField`는 이 경우 예외를 삼키고 `error`를 `null`로 둡니다 — core 알림 루프가 깨지지 않도록 하기 위함입니다.)
 
 ## Provide/Inject
 
@@ -180,8 +217,12 @@ const form = useInjectedDaraForm(); // <DaraForm> 트리 밖에서 호출하면 
 
 ## TypeScript
 
-`FormOptions`/`FormField`/`Message`/`ValidResult` 등은 모두 `@daracl/form`의 타입을 그대로 재노출합니다 —
-새로운 타입 체계를 만들지 않습니다.
+`@daracl/form`이 export 하는 타입을 그대로 재노출합니다 — 새로운 타입 체계를 만들지 않습니다.
+
+- `FormOptions`, `FormField`, `Message`, `ValidResult`
+- `ConditionInfo`, `ValuesInfo`, `FileInfo`, `FieldStyle`, `GridOptions`, `OptionCallback`
+- `FormChangeEvent`, `FormChangeListener`, `Unsubscribe` (core `subscribe()` 관련)
+- `FormMode` (`FormOptions['mode']`에서 파생, wrapper 전용 편의 타입)
 
 ```ts
 import type { FormOptions } from '@daracl/form-vue';

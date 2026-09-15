@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
 
-import { DaraForm, useDaraField, useInjectedDaraForm } from '../src';
+import { DaraForm, defineVueRenderer, useDaraField, useInjectedDaraForm } from '../src';
 import type { FormOptions } from '../src';
 
 const FieldProbe = defineComponent({
@@ -114,6 +114,45 @@ describe('useDaraField', () => {
     await nextTick();
 
     expect((probe.vm as any).field.visible.value).toBe(true);
+
+    wrapper.unmount();
+  });
+
+  it('valid 훅이 있는 custom 필드에 연결해도 core 알림 루프가 예외로 깨지지 않는다', async () => {
+    const ValidField = defineComponent({
+      name: 'ValidField',
+      props: { field: { type: Object, required: true } },
+      setup(_, { expose }) {
+        let val = '';
+        expose({
+          getValue: () => val,
+          setValue: (v: unknown) => {
+            val = (v as string) ?? '';
+          },
+          valid: () => (val ? true : { message: 'required' }),
+        });
+        return () => h('span');
+      },
+    });
+
+    const options: FormOptions = {
+      fields: [{ name: 'custom1', label: 'Custom', renderType: 'custom', renderer: defineVueRenderer(ValidField) }],
+    } as FormOptions;
+
+    const wrapper = mount(DaraForm, {
+      props: { options },
+      slots: { default: () => h(FieldProbe, { name: 'custom1' }) },
+      attachTo: document.body,
+    });
+
+    await nextTick();
+    const probe = wrapper.findComponent(FieldProbe);
+
+    expect(() => (wrapper.vm as any).setFieldValue('custom1', 'x')).not.toThrow();
+    await nextTick();
+
+    expect((probe.vm as any).field.value.value).toBe('x');
+    expect((probe.vm as any).field.error.value).toBeNull();
 
     wrapper.unmount();
   });
