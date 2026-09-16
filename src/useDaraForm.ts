@@ -3,6 +3,7 @@ import type { FormField, FormOptions, Message } from '@daracl/form';
 import { onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import type { Ref, ShallowRef } from 'vue';
 import type { FormMode } from './types';
+import { getDefaultMessage } from './setDefaultOptions';
 
 export interface UseDaraFormReturn<T extends Record<string, any> = Record<string, any>> {
   /** <form>/<div> 컨테이너에 바인딩할 template ref */
@@ -121,7 +122,7 @@ export function useDaraForm<T extends Record<string, any> = Record<string, any>>
   onMounted(() => {
     if (!formRef.value) return;
 
-    const instance = new DaraForm(formRef.value, options, message);
+    const instance = new DaraForm(formRef.value, options, message ?? getDefaultMessage());
     form.value = instance;
     unsubscribe = instance.subscribe(() => refreshValues());
     refreshValues();

@@ -12,8 +12,11 @@ export { DARA_FORM_INJECTION_KEY } from './injectionKey';
 export { defineVueRenderer } from './defineVueRenderer';
 export type { VueFieldExpose } from './defineVueRenderer';
 
+export { setDefaultOptions } from './setDefaultOptions';
+
 export type {
   DaraFormProps,
+  DefaultFormOptions,
   FormMode,
   ConditionInfo,
   FieldStyle,

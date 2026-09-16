@@ -103,6 +103,26 @@ const { formRef, form, values, getValue, setValue, isValidForm, resetForm } = us
 { name: 'birth', renderType: 'date', rendererOptions: { /* @daracl/datetimepicker 옵션 */ } }
 ```
 
+## 전역 기본 옵션 (setDefaultOptions)
+
+core `DaraForm.setDefaultOptions()`를 그대로 위임합니다. 앱 전체에서 반복되는 옵션(`style` 등)을 한 번만
+설정해두고, 각 폼에서는 달라지는 부분만 넘기면 됩니다.
+
+```ts
+// main.ts
+import { setDefaultOptions } from '@daracl/form-vue';
+
+setDefaultOptions({ style: { position: 'top', labelWidth: 4 }, notValidMessage: '입력값을 확인하세요.' });
+```
+
+- 기존 기본값 위에 **merge** 되므로 바꾸고 싶은 항목만 넘기면 됩니다(타입도 부분 지정을 허용하는
+  `DefaultFormOptions`).
+- 각 폼의 `options` prop이 전역 기본값보다 우선합니다.
+- **이미 mount 된 폼에는 반영되지 않습니다** — `<DaraForm>`이 mount 되기 전(앱 진입점)에 호출하세요.
+- 두 번째 인자로 `message`를 넘기면 검증 메시지도 함께 교체됩니다. core는 `new DaraForm(...)` 마다
+  `Language.set(message)`로 전역 메시지를 덮어쓰기 때문에, wrapper가 마지막 전역 메시지를 기억했다가
+  `message` prop이 없는 폼에 기본값으로 넘겨줍니다(prop으로 넘긴 message가 있으면 그쪽이 우선).
+
 ## Field 단위 사용 (v-model)
 
 `useDaraField(form, name)`으로 필드 하나를 core와 양방향으로 연결할 수 있습니다. `<DaraForm>` 트리 안에서는
@@ -223,6 +243,7 @@ const form = useInjectedDaraForm(); // <DaraForm> 트리 밖에서 호출하면 
 - `ConditionInfo`, `ValuesInfo`, `FileInfo`, `FieldStyle`, `GridOptions`, `OptionCallback`
 - `FormChangeEvent`, `FormChangeListener`, `Unsubscribe` (core `subscribe()` 관련)
 - `FormMode` (`FormOptions['mode']`에서 파생, wrapper 전용 편의 타입)
+- `DefaultFormOptions` (`setDefaultOptions()`용 부분 옵션, wrapper 전용 편의 타입)
 
 ```ts
 import type { FormOptions } from '@daracl/form-vue';

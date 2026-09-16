@@ -9,8 +9,8 @@ const formRef = ref<InstanceType<typeof DaraForm> | null>(null);
 const submitResult = ref('');
 const mode = ref<FormMode>('new');
 
+// style은 main.ts의 setDefaultOptions()로 전역 설정되어 있다.
 const baseOptions: FormOptions = {
-  style: { position: 'left-right', labelWidth: 3 },
   fields: [
     { name: 'uid', label: 'ID', renderType: 'text', required: true, placeholder: '아이디를 입력하세요' },
     { name: 'agree', label: '약관 동의', renderType: 'checkbox' },
