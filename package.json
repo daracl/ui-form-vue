@@ -55,6 +55,8 @@
   "scripts": {
     "dev": "vite --config example/vite.config.ts --force",
     "build": "vite build && vue-tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "sync:form": "node scripts/sync-form.mjs",
+    "build:sync": "npm run sync:form && npm run build",
     "test": "vitest run",
     "typecheck": "vue-tsc -p tsconfig.json --noEmit"
   }

@@ -68,7 +68,7 @@ describe('setDefaultOptions', () => {
     });
 
     expect((wrapper.vm as any).isValidForm()).toBe(false);
-    expect(wrapper.find('.help-message').text()).toContain('required custom message');
+    expect(wrapper.find('.df-help-message').text()).toContain('required custom message');
 
     wrapper.unmount();
   });
