@@ -42,6 +42,7 @@
     "@daracl/form": "file:../ui-form"
   },
   "devDependencies": {
+    "@daracl/core": "0.0.13",
     "@types/node": "^20.1.0",
     "@vitejs/plugin-vue": "^5.1.0",
     "@vue/test-utils": "^2.4.6",
