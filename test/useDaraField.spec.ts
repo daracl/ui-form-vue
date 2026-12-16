@@ -1,9 +1,9 @@
+import type { FormOptions } from '../src';
 import { mount } from '@vue/test-utils';
-import { defineComponent, h, nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
 
+import { defineComponent, h, nextTick } from 'vue';
 import { DaraForm, defineVueRenderer, useDaraField, useInjectedDaraForm } from '../src';
-import type { FormOptions } from '../src';
 
 const FieldProbe = defineComponent({
   name: 'FieldProbe',

@@ -1,6 +1,6 @@
 import type { DaraForm } from '@daracl/form';
-import { inject } from 'vue';
 import type { ShallowRef } from 'vue';
+import { inject } from 'vue';
 import { DARA_FORM_INJECTION_KEY } from './injectionKey';
 
 /**

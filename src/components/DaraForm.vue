@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DaraFormProps } from '../types';
 /**
  * @daracl/form(core)의 DaraForm 인스턴스를 감싸는 Vue 3 wrapper 컴포넌트.
  *
@@ -9,9 +10,8 @@
  * 동시에 소유하면 안전하지 않다), 슬롯은 컨테이너의 형제로만 노출한다.
  */
 import { provide, watch } from 'vue';
-import type { DaraFormProps } from '../types';
-import { useDaraForm } from '../useDaraForm';
 import { DARA_FORM_INJECTION_KEY } from '../injectionKey';
+import { useDaraForm } from '../useDaraForm';
 
 defineOptions({ name: 'DaraForm' });
 
@@ -41,6 +41,8 @@ const {
   setFieldDisabled,
   setFieldDescription,
   changeMode,
+  conditionCheck,
+  subscribe,
   getOptions,
 } = useDaraForm(props.options, props.message);
 
@@ -78,6 +80,8 @@ defineExpose({
   setFieldDisabled,
   setFieldDescription,
   changeMode,
+  conditionCheck,
+  subscribe,
   getOptions,
 });
 </script>

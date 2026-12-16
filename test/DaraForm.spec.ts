@@ -1,9 +1,9 @@
+import type { FormOptions } from '../src';
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
 
+import { nextTick } from 'vue';
 import { DaraForm } from '../src';
-import type { FormOptions } from '../src';
 
 const baseOptions: FormOptions = {
   fields: [

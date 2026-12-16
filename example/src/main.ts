@@ -1,5 +1,5 @@
-import { createApp } from 'vue';
 import { setDefaultOptions } from '@daracl/form-vue';
+import { createApp } from 'vue';
 import App from './App.vue';
 
 import '@daracl/form/dist/daracl.form.css';

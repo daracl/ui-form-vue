@@ -1,6 +1,6 @@
-import { DaraForm } from '@daracl/form';
 import type { FormOptions, Message } from '@daracl/form';
 import type { DefaultFormOptions } from './types';
+import { DaraForm } from '@daracl/form';
 
 let defaultMessage: Message | undefined;
 

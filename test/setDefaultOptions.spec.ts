@@ -1,8 +1,8 @@
-import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
-
-import { DaraForm, setDefaultOptions } from '../src';
 import type { FormOptions } from '../src';
+import { mount } from '@vue/test-utils';
+
+import { afterEach, describe, expect, it } from 'vitest';
+import { DaraForm, setDefaultOptions } from '../src';
 
 const baseOptions = {
   fields: [{ name: 'uid', label: 'ID', renderType: 'text' }],

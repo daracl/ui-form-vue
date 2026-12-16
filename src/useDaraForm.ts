@@ -1,8 +1,8 @@
-import { DaraForm } from '@daracl/form';
-import type { FormField, FormOptions, Message } from '@daracl/form';
-import { onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
+import type { FormChangeListener, FormField, FormOptions, Message, Unsubscribe } from '@daracl/form';
 import type { Ref, ShallowRef } from 'vue';
 import type { FormMode } from './types';
+import { DaraForm } from '@daracl/form';
+import { onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import { getDefaultMessage } from './setDefaultOptions';
 
 export interface UseDaraFormReturn<T extends Record<string, any> = Record<string, any>> {
@@ -26,7 +26,7 @@ export interface UseDaraFormReturn<T extends Record<string, any> = Record<string
   getFieldValue: (name: string) => any;
   setFieldValue: (name: string, value: any) => void;
   /** dropdown/radio/checkbox 등의 listItem.list 교체 */
-  setFieldItems: (name: string, items: any) => void;
+  setFieldItems: (name: string, items: any) => boolean;
   getField: (name: string) => FormField | undefined;
   getFieldElement: (name: string) => any;
   getFields: () => any[];
@@ -39,8 +39,10 @@ export interface UseDaraFormReturn<T extends Record<string, any> = Record<string
   resetField: (name: string) => void;
   addField: (field: FormField | Record<string, any>) => void;
   removeField: (name: string) => void;
-  setFieldDisabled: (name: string, flag: boolean) => void;
-  setFieldDescription: (name: string, desc: string) => void;
+  setFieldDisabled: (name: string, flag: boolean) => boolean;
+  setFieldDescription: (name: string, desc: string) => boolean;
+  conditionCheck: () => void;
+  subscribe: (listener: FormChangeListener) => Unsubscribe;
   /** form mode 변경 (new | modify | view) */
   changeMode: (mode: FormMode) => void;
   getOptions: () => FormOptions | undefined;
@@ -144,15 +146,16 @@ export function useDaraForm<T extends Record<string, any> = Record<string, any>>
     formRef,
     form,
     values,
-    getValue: ((isValid?: boolean) => form.value?.getValue(isValid as boolean)) as UseDaraFormReturn<T>['getValue'],
-    getFormDataValue: ((isValid?: boolean) => form.value?.getFormDataValue(isValid as boolean)) as UseDaraFormReturn<T>['getFormDataValue'],
+    getValue: ((isValid?: boolean) => isValid ? form.value?.getValue(true) : form.value?.getValue(false)) as UseDaraFormReturn<T>['getValue'],
+    getFormDataValue: ((isValid?: boolean) => isValid ? form.value?.getFormDataValue(true) : form.value?.getFormDataValue(false)) as UseDaraFormReturn<T>['getFormDataValue'],
     setValue: (v, dataClear) => form.value?.setValue(v, dataClear),
     getFieldValue: (name) => form.value?.getFieldValue(name),
     setFieldValue: (name, value) => form.value?.setFieldValue(name, value),
     setFieldItems: (name, items) => {
-      form.value?.setFieldItems(name, items);
+      const updated = form.value?.setFieldItems(name, items) ?? false;
       // setFieldItems는 core에서 conditionCheck()를 거치지 않으므로 선택값 변화를 직접 반영한다.
       refreshValues();
+      return updated;
     },
     getField: (name) => form.value?.getField(name),
     getFieldElement: (name) => form.value?.getFieldElement(name),
@@ -175,9 +178,11 @@ export function useDaraForm<T extends Record<string, any> = Record<string, any>>
       // core에는 custom renderer unmount 훅이 없으므로 제거된 필드의 하위 Vue 앱을 직접 정리한다.
       apps.forEach((app) => app.unmount());
     },
-    setFieldDisabled: (name, flag) => form.value?.setFieldDisabled(name, flag),
-    setFieldDescription: (name, desc) => form.value?.setFieldDescription(name, desc),
+    setFieldDisabled: (name, flag) => form.value?.setFieldDisabled(name, flag) ?? false,
+    setFieldDescription: (name, desc) => form.value?.setFieldDescription(name, desc) ?? false,
     changeMode: (mode) => form.value?.changeMode(mode),
+    conditionCheck: () => form.value?.conditionCheck(),
+    subscribe: (listener) => form.value?.subscribe(listener) ?? (() => {}),
     getOptions: () => form.value?.getOptions(),
   };
 }

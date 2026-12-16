@@ -1,3 +1,13 @@
 {
-  "files.eol": "\n"
+  "files.eol": "\n",
+
+  // 포맷은 ESLint(@stylistic) / Stylelint 자동 수정으로 한다(Prettier 미사용)
+  "prettier.enable": false,
+  "editor.formatOnSave": false,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.fixAll.stylelint": "explicit"
+  },
+  "eslint.validate": ["javascript", "typescript", "vue"],
+  "stylelint.validate": ["css", "scss", "vue"]
 }

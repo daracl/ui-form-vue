@@ -1,6 +1,6 @@
 import type { FormField } from '@daracl/form';
-import { createApp } from 'vue';
 import type { App, Component } from 'vue';
+import { createApp } from 'vue';
 
 /**
  * renderType:"custom" 필드 컴포넌트가 core CustomRender와 주고받는 계약.

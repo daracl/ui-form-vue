@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import type { FormField } from '@daracl/form-vue';
 /**
  * renderType:"custom" 필드용 예시 Vue 컴포넌트.
  * defineVueRenderer()가 요구하는 getValue/setValue/valid 계약을 expose로 노출한다.
  */
 import { ref } from 'vue';
-import type { FormField } from '@daracl/form-vue';
 
 defineProps<{ field: FormField }>();
 

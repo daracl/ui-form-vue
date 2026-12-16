@@ -1,29 +1,21 @@
 export { default as DaraForm } from './components/DaraForm.vue';
 
-export { useDaraForm } from './useDaraForm';
-export type { UseDaraFormReturn } from './useDaraForm';
-
-export { useDaraField } from './useDaraField';
-export type { DaraFormLike, UseDaraFieldReturn } from './useDaraField';
-
-export { useInjectedDaraForm } from './useInjectedDaraForm';
-export { DARA_FORM_INJECTION_KEY } from './injectionKey';
-
 export { defineVueRenderer } from './defineVueRenderer';
 export type { VueFieldExpose } from './defineVueRenderer';
 
+export { DARA_FORM_INJECTION_KEY } from './injectionKey';
 export { setDefaultOptions } from './setDefaultOptions';
 
 export type {
+  ConditionInfo,
   DaraFormProps,
   DefaultFormOptions,
-  FormMode,
-  ConditionInfo,
   FieldStyle,
   FileInfo,
   FormChangeEvent,
   FormChangeListener,
   FormField,
+  FormMode,
   FormOptions,
   GridOptions,
   Message,
@@ -32,3 +24,11 @@ export type {
   ValidResult,
   ValuesInfo,
 } from './types';
+export { useDaraField } from './useDaraField';
+
+export type { DaraFormLike, UseDaraFieldReturn } from './useDaraField';
+export { useDaraForm } from './useDaraForm';
+
+export type { UseDaraFormReturn } from './useDaraForm';
+
+export { useInjectedDaraForm } from './useInjectedDaraForm';

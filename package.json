@@ -1,6 +1,6 @@
 {
   "name": "@daracl/form-vue",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "sideEffects": false,
   "description": "Vue 3 integration for @daracl/form",
@@ -42,11 +42,14 @@
     "@daracl/form": "file:../ui-form"
   },
   "devDependencies": {
-    "@daracl/core": "0.0.13",
+    "@daracl/core": "^0.0.15",
+    "@daracl/lint-config": "0.0.7",
     "@types/node": "^20.1.0",
     "@vitejs/plugin-vue": "^5.1.0",
     "@vue/test-utils": "^2.4.6",
+    "eslint": "10.6.0",
     "jsdom": "^25.0.0",
+    "stylelint": "18.2.0",
     "typescript": "5.6.3",
     "vite": "^5.4.0",
     "vitest": "^2.1.0",
@@ -57,8 +60,16 @@
     "dev": "vite --config example/vite.config.ts --force",
     "build": "vite build && vue-tsc -p tsconfig.build.json --emitDeclarationOnly",
     "sync:form": "node scripts/sync-form.mjs",
-    "build:sync": "npm run sync:form && npm run build",
+    "build:sync": "pnpm run sync:form && pnpm run build",
     "test": "vitest run",
-    "typecheck": "vue-tsc -p tsconfig.json --noEmit"
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit",
+    "lint": "pnpm run --parallel --no-bail \"/^lint:(code|styles)$/\"",
+    "lint:fix": "pnpm run --parallel --no-bail \"/^lint:(code|styles)$/\" --fix",
+    "lint:code": "eslint .",
+    "lint:styles": "stylelint \"{src,example/src}/**/*.{vue,css,scss}\" --allow-empty-input"
+  },
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }

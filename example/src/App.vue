@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { DaraForm, defineVueRenderer } from '@daracl/form-vue';
 import type { FormMode, FormOptions } from '@daracl/form-vue';
+import { DaraForm, defineVueRenderer } from '@daracl/form-vue';
+import { computed, ref } from 'vue';
 import RatingField from './RatingField.vue';
 import UidSummary from './UidSummary.vue';
 

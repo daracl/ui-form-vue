@@ -1,9 +1,9 @@
+import type { FormOptions } from '../src';
 import { mount } from '@vue/test-utils';
-import { defineComponent, h, nextTick, onUnmounted, ref } from 'vue';
 import { describe, expect, it } from 'vitest';
 
+import { defineComponent, h, nextTick, onUnmounted, ref } from 'vue';
 import { DaraForm, defineVueRenderer } from '../src';
-import type { FormOptions } from '../src';
 
 const CounterField = defineComponent({
   name: 'CounterField',
