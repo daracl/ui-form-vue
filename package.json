@@ -1,6 +1,6 @@
 {
   "name": "@daracl/form-vue",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "sideEffects": false,
   "description": "Vue 3 integration for @daracl/form",
@@ -42,7 +42,7 @@
     "@daracl/form": "file:../ui-form"
   },
   "devDependencies": {
-    "@daracl/core": "^0.0.15",
+    "@daracl/core": "^0.0.16",
     "@daracl/lint-config": "0.0.7",
     "@types/node": "^20.1.0",
     "@vitejs/plugin-vue": "^5.1.0",
