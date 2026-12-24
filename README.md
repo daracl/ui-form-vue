@@ -101,7 +101,14 @@ const { formRef, form, values, getValue, setValue, isValidForm, resetForm } = us
 { name: 'type', renderType: 'dropdown', rendererOptions: { disableDefaultOption: true }, listItem: { list } }
 { name: 'items', renderType: 'grid', rendererOptions: { height: '200px', disableAddButton: true }, children: [...] } // GridOptions
 { name: 'birth', renderType: 'date', rendererOptions: { /* @daracl/datetimepicker 옵션 */ } }
+{ name: 'files', renderType: 'file', rendererOptions: { accept: ['.png', '.jpg'], multiple: false, droppable: true } }
 ```
+
+파일 필드(`renderType: 'file'`)는 선택 영역에 drag & drop 해서 파일을 추가할 수 있습니다(`droppable`, 기본 `true`).
+폴더와 `accept`에 맞지 않는 파일은 제외하고, `multiple: false`이면 첫 파일만 받습니다. 드래그 중에는 영역에
+`.df-file-dragover` 클래스가 붙습니다. 파일 크기는 `sizeUnit`(기본 `"mb"`)으로 표시하되 그 단위로 0.01 미만이면
+더 작은 단위로 자동 표시합니다(예: 5120바이트 → `5.00 KB`). drag & drop 과 크기 자동 표시는 이를 지원하는
+`@daracl/form` 버전에서 동작합니다.
 
 ## 전역 기본 옵션 (setDefaultOptions)
 

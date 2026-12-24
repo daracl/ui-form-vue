@@ -184,14 +184,13 @@ settings:
 importers:
 
   .:
-    dependencies:
-      '@daracl/form':
-        specifier: file:../ui-form
-        version: file:../ui-form(@daracl/core@0.0.16)(@daracl/datetimepicker@0.0.19(@daracl/core@0.0.16))(@daracl/toast@0.0.10(@daracl/core@0.0.16))
     devDependencies:
       '@daracl/core':
         specifier: ^0.0.16
         version: 0.0.16
+      '@daracl/form':
+        specifier: 0.0.34
+        version: 0.0.34(@daracl/core@0.0.16)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.16))(@daracl/toast@0.0.10(@daracl/core@0.0.16))
       '@daracl/lint-config':
         specifier: 0.0.7
         version: 0.0.7(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.6.0)(typescript@5.6.3))(eslint@10.6.0)(typescript@5.6.3))(@typescript-eslint/parser@8.76.0(eslint@10.6.0)(typescript@5.6.3))(eslint@10.6.0)(postcss@8.5.35)(stylelint-config-html@2.0.0(postcss-html@2.0.1(postcss@8.5.35))(stylelint@18.2.0))(stylelint-config-recommended-scss@18.0.0(postcss@8.5.35)(stylelint@18.2.0))(stylelint-config-recommended@19.1.0(stylelint@18.2.0))(stylelint@18.2.0)(typescript@5.6.3)
@@ -327,18 +326,18 @@ packages:
     resolution: {integrity: sha512-AWKK1cvM2RTxONUtSHPC07Y8WmS2VpX3lObuBmNeQQ9qrI9KIQBrvgax7j6873BDt50gJTdcyu05sJHXC4Mv6A==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
-  '@daracl/datetimepicker@0.0.19':
-    resolution: {integrity: sha512-teUotZQ0MOvh9oFzX4yTdiqb9eVfrYRCqE6ZU1Cc98WEitwVM2ZC/tXGaV/Iw2MWBrVa6MftQmwL9YIaxbf0ow==}
+  '@daracl/datetimepicker@0.0.21':
+    resolution: {integrity: sha512-J0L001/WP904+s3SwTtdJd3x0E4OgWKWdkBRtFtgdGXNw5P6tKvmz6gNk89yLPKubjKEL09y278EMIyNGO/9VA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
-      '@daracl/core': ^0.0.14
+      '@daracl/core': ^0.0.15
 
-  '@daracl/form@file:../ui-form':
-    resolution: {directory: ../ui-form, type: directory}
+  '@daracl/form@0.0.34':
+    resolution: {integrity: sha512-XmTdsLFwPsaTq4eOfY4RLz7Rhv7Sx2AlA+b/+8FM3116gVF++CQPfBNVg/eOqbZRQcFR3yb9h5Kh+16CEy0Bkw==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
-      '@daracl/core': ^0.0.15
-      '@daracl/datetimepicker': ^0.0.19
+      '@daracl/core': ^0.0.16
+      '@daracl/datetimepicker': ^0.0.21
       '@daracl/toast': ^0.0.10
 
   '@daracl/lint-config@0.0.7':
@@ -2151,17 +2150,17 @@ snapshots:
 
   '@daracl/core@0.0.16': {}
 
-  '@daracl/datetimepicker@0.0.19(@daracl/core@0.0.16)':
+  '@daracl/datetimepicker@0.0.21(@daracl/core@0.0.16)':
     dependencies:
       '@daracl/core': 0.0.16
       '@daracl/ui-style': 0.0.8
     transitivePeerDependencies:
       - sass
 
-  '@daracl/form@file:../ui-form(@daracl/core@0.0.16)(@daracl/datetimepicker@0.0.19(@daracl/core@0.0.16))(@daracl/toast@0.0.10(@daracl/core@0.0.16))':
+  '@daracl/form@0.0.34(@daracl/core@0.0.16)(@daracl/datetimepicker@0.0.21(@daracl/core@0.0.16))(@daracl/toast@0.0.10(@daracl/core@0.0.16))':
     dependencies:
       '@daracl/core': 0.0.16
-      '@daracl/datetimepicker': 0.0.19(@daracl/core@0.0.16)
+      '@daracl/datetimepicker': 0.0.21(@daracl/core@0.0.16)
       '@daracl/toast': 0.0.10(@daracl/core@0.0.16)
       '@daracl/ui-style': 0.0.8
       tslib: 2.9.1

@@ -36,10 +36,8 @@
     "dist"
   ],
   "peerDependencies": {
-    "vue": "^3.4.0"
-  },
-  "dependencies": {
-    "@daracl/form": "file:../ui-form"
+    "vue": "^3.4.0",
+    "@daracl/form": ">=0.0.34 <0.2.0"
   },
   "devDependencies": {
     "@daracl/core": "^0.0.16",
@@ -54,7 +52,8 @@
     "vite": "^5.4.0",
     "vitest": "^2.1.0",
     "vue": "^3.4.0",
-    "vue-tsc": "^2.1.0"
+    "vue-tsc": "^2.1.0",
+    "@daracl/form": "0.0.34"
   },
   "scripts": {
     "dev": "vite --config example/vite.config.ts --force",
